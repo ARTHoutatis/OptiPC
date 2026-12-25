@@ -38,7 +38,7 @@ def paths():
 
 
 def set_icon(path, icon, index=0, target=None):
-    """Pose l'image et renvoie l'ancienne : [fichier, numéro]. None si le raccourci n'ouvre pas `target`."""
+    """Pose l'image et renvoie l'ancienne : [fichier, numéro]. None s'il ouvre un autre programme que `target`."""
     ole32 = ctypes.windll.ole32
     ole32.CoInitializeEx(None, 0x2 | 0x4)
     link, disk, wanted = ctypes.c_void_p(), ctypes.c_void_p(), _shell_guid(I_PERSIST_FILE)
@@ -50,7 +50,8 @@ def set_icon(path, icon, index=0, target=None):
         if target:
             opens = ctypes.create_unicode_buffer(1024)
             _call(link, 3, (wintypes.LPWSTR, opens), (ctypes.c_int, 1024), (ctypes.c_void_p, None), (wintypes.DWORD, 0))
-            if os.path.normcase(opens.value) != os.path.normcase(target):
+            # Glissé depuis le menu Démarrer, un raccourci ouvre l'autre raccourci : c'est aussi le nôtre.
+            if opens.value.lower().endswith('.exe') and os.path.normcase(opens.value) != os.path.normcase(target):
                 return None
         old, number = ctypes.create_unicode_buffer(1024), ctypes.c_int()
         _call(link, 16, (wintypes.LPWSTR, old), (ctypes.c_int, 1024), (ctypes.c_void_p, ctypes.addressof(number)))
