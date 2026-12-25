@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pdb
+/stage/
+/telechargements/
+/OptiPC-Installation.exe
+/app/resources/style/barre-xp.exe

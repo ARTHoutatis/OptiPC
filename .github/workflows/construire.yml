@@ -1,0 +1,71 @@
+name: Construire l'installateur
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  construire:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Outils
+        run: |
+          python -m pip install --disable-pip-version-check -r construction/outils.txt
+          choco install nsis --yes --no-progress
+
+      - name: Fabriquer l'installateur
+        run: python construction/construire.py
+
+      - name: Vérifier la signature de Python
+        shell: pwsh
+        run: |
+          $signatures = Get-ChildItem stage/python -File -Include *.exe, *.dll, *.pyd -Recurse -Depth 0 | Get-AuthenticodeSignature
+          $signatures | Format-Table Status, Path
+          if (-not $signatures -or ($signatures | Where-Object Status -ne 'Valid')) { throw 'Signature de Python invalide.' }
+
+      - name: Installer, ouvrir le moteur, désinstaller
+        shell: pwsh
+        run: |
+          Start-Process ./OptiPC-Installation.exe -ArgumentList '/S' -Wait
+          $dossier = "$env:LOCALAPPDATA\Programs\OptiPC"
+          $env:OPTIPC_APP = "$dossier\app"
+          & "$dossier\python\python.exe" -I -c "import os, sys; sys.path.insert(0, os.environ['OPTIPC_APP']); import webview, clr_loader; from optipc import backend, win; print('OptiPC', backend.APP_VERSION)"
+          if ($LASTEXITCODE) { throw "Le moteur ne s'ouvre pas." }
+          Start-Process "$dossier\Uninstall.exe" -ArgumentList '/S' -Wait
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: OptiPC-Installation
+          path: OptiPC-Installation.exe
+          if-no-files-found: error
+
+  publier:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: construire
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: OptiPC-Installation
+      - name: Publier la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          grep -qx "APP_VERSION = '${VERSION#v}'" app/optipc/backend.py || { echo "L'étiquette $VERSION ne correspond pas à APP_VERSION."; exit 1; }
+          printf 'SHA-256 : `%s`\n' "$(sha256sum OptiPC-Installation.exe | cut -d' ' -f1)" > notes.md
+          gh release create "$VERSION" OptiPC-Installation.exe --title "OptiPC ${VERSION#v}" --notes-file notes.md --generate-notes --verify-tag

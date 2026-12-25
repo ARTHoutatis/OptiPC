@@ -1,0 +1,307 @@
+{
+  "categories": [
+    {
+      "id": "temp-user",
+      "name": "Fichiers temporaires",
+      "description": "Restes laissés par vos programmes.",
+      "admin": false,
+      "points": 12,
+      "cleanBytes": 134217728,
+      "heavyBytes": 1610612736,
+      "residualBytes": 33554432
+    },
+    {
+      "id": "thumbnails",
+      "name": "Miniatures et icônes",
+      "description": "Aperçus d'images. Windows les refait tout seul.",
+      "admin": false,
+      "points": 4,
+      "cleanBytes": 20971520,
+      "heavyBytes": 268435456,
+      "residualBytes": 12582912
+    },
+    {
+      "id": "reports-user",
+      "name": "Rapports d'erreurs",
+      "description": "Traces des applis qui ont planté.",
+      "admin": false,
+      "points": 3,
+      "cleanBytes": 20971520,
+      "heavyBytes": 536870912,
+      "residualBytes": 8388608
+    },
+    {
+      "id": "webview2-cache",
+      "name": "Fichiers gardés par les applis",
+      "description": "Elles les refont si besoin. Mots de passe conservés.",
+      "admin": false,
+      "points": 8,
+      "cleanBytes": 209715200,
+      "heavyBytes": 2147483648,
+      "residualBytes": 50331648
+    },
+    {
+      "id": "browser-cache",
+      "name": "Fichiers gardés par les navigateurs",
+      "description": "Fermez Chrome ou Edge avant. Mots de passe et favoris conservés.",
+      "admin": false,
+      "points": 4,
+      "cleanBytes": 524288000,
+      "heavyBytes": 3221225472,
+      "residualBytes": 157286400
+    },
+    {
+      "id": "temp-windows",
+      "name": "Fichiers temporaires de Windows",
+      "description": "Restes laissés par Windows.",
+      "admin": true,
+      "points": 6,
+      "cleanBytes": 67108864,
+      "heavyBytes": 1073741824,
+      "residualBytes": 20971520
+    },
+    {
+      "id": "recycle-bin",
+      "name": "Vider la corbeille",
+      "description": "Supprime pour de bon les fichiers de la corbeille.",
+      "admin": false,
+      "manual": true,
+      "points": 0,
+      "cleanBytes": 2,
+      "heavyBytes": 3,
+      "residualBytes": 0
+    },
+    {
+      "id": "downloads",
+      "name": "Ranger les vieux téléchargements",
+      "description": "Choisissez, parmi ceux de plus de 30 jours, ce qui part à la corbeille.",
+      "admin": false,
+      "manual": true,
+      "points": 0,
+      "cleanBytes": 2,
+      "heavyBytes": 3,
+      "residualBytes": 0
+    }
+  ],
+  "adminTasks": {
+    "clean-windows-temp": {
+      "id": "clean-windows-temp",
+      "name": "Fichiers temporaires de Windows",
+      "progressMessage": "Suppression des fichiers temporaires"
+    },
+    "trim-enable": {
+      "id": "trim-enable",
+      "name": "Activation de TRIM",
+      "progressMessage": "Activation de TRIM"
+    },
+    "check-disk": {
+      "id": "check-disk",
+      "name": "Vérification du disque",
+      "progressMessage": "Vérification du disque"
+    },
+    "install-vcredist": {
+      "id": "install-vcredist",
+      "name": "Installation de Visual C++",
+      "progressMessage": "Téléchargement et installation"
+    },
+    "compact-os-never": {
+      "id": "compact-os-never",
+      "name": "Décompression de Windows",
+      "progressMessage": "Décompression"
+    },
+    "hibernate-on": {
+      "id": "hibernate-on",
+      "name": "Veille prolongée réactivée",
+      "progressMessage": "Réactivation"
+    },
+    "uncompress-drive": {
+      "id": "uncompress-drive",
+      "name": "Décompression des fichiers",
+      "progressMessage": "Décompression"
+    },
+    "power-balanced": {
+      "id": "power-balanced",
+      "name": "Retour à l'alimentation normale",
+      "progressMessage": "Changement du mode d'alimentation"
+    }
+  },
+  "tweaks": [
+    {
+      "id": "background",
+      "name": "Fermer vraiment les applis",
+      "description": "Une fois fermées, elles n'utilisent plus de mémoire. Leurs notifications n'arrivent plus.",
+      "admin": true,
+      "reboot": true,
+      "appliedText": "Applis en arrière-plan bloquées.",
+      "undoText": "Applis en arrière-plan réactivées.",
+      "optional": true,
+      "theme": "speed"
+    },
+    {
+      "id": "edgebg",
+      "name": "Fermer vraiment Microsoft Edge",
+      "description": "Edge affichera « géré par votre organisation », c'est normal.",
+      "admin": true,
+      "reboot": true,
+      "appliedText": "Edge ne reste plus en arrière-plan.",
+      "undoText": "Edge peut à nouveau rester en arrière-plan.",
+      "optional": true,
+      "theme": "speed"
+    },
+    {
+      "id": "visualfx",
+      "name": "Enlever les animations",
+      "description": "Les fenêtres s'ouvrent d'un coup.",
+      "admin": false,
+      "reboot": false,
+      "appliedText": "Effets visuels réglés pour la performance.",
+      "undoText": "Effets visuels remis par défaut.",
+      "optional": true,
+      "theme": "speed"
+    },
+    {
+      "id": "transparency",
+      "name": "Enlever la transparence",
+      "description": "Un peu plus fluide, un peu moins joli.",
+      "admin": false,
+      "reboot": true,
+      "appliedText": "Transparence des fenêtres coupée.",
+      "undoText": "Transparence des fenêtres rétablie.",
+      "optional": true,
+      "theme": "speed"
+    },
+    {
+      "id": "indexing",
+      "name": "Couper l'indexation des fichiers",
+      "description": "Le PC travaille moins, mais chercher un fichier ou un mail prend plus de temps.",
+      "admin": true,
+      "reboot": false,
+      "appliedText": "Indexation coupée.",
+      "undoText": "Indexation remise. Windows refait son index petit à petit.",
+      "optional": true,
+      "theme": "speed"
+    },
+    {
+      "id": "menudelay",
+      "name": "Ouvrir les menus plus vite",
+      "description": "Moins d'attente quand vous ouvrez un menu.",
+      "admin": false,
+      "reboot": true,
+      "appliedText": "Délai des menus réduit.",
+      "undoText": "Délai des menus rétabli.",
+      "theme": "speed"
+    },
+    {
+      "id": "acperf",
+      "optional": true,
+      "name": "Mode performance",
+      "description": "Seulement quand le PC est branché. Un peu plus de chaleur et de bruit.",
+      "admin": true,
+      "reboot": false,
+      "appliedText": "Mode performance activé sur secteur.",
+      "undoText": "Mode performance désactivé.",
+      "theme": "speed"
+    },
+    {
+      "id": "gamerec",
+      "optional": true,
+      "name": "Ne plus filmer les jeux",
+      "description": "Windows arrête d'enregistrer vos parties tout seul.",
+      "admin": false,
+      "reboot": false,
+      "appliedText": "Enregistrement en arrière-plan coupé.",
+      "undoText": "Enregistrement en arrière-plan rétabli.",
+      "theme": "speed"
+    },
+    {
+      "id": "startup",
+      "name": "Couper les petits programmes de mise à jour",
+      "description": "Ils ne se lancent plus au démarrage.",
+      "admin": true,
+      "reboot": true,
+      "appliedText": "Lanceurs inutiles désactivés.",
+      "undoText": "Lanceurs réactivés."
+    },
+    {
+      "id": "ads",
+      "name": "Enlever les pubs de Windows",
+      "description": "Plus de suggestions ni de suivi publicitaire.",
+      "admin": false,
+      "reboot": false,
+      "appliedText": "Identifiant publicitaire et suggestions coupés.",
+      "undoText": "Identifiant publicitaire et suggestions rétablis.",
+      "theme": "calm"
+    },
+    {
+      "id": "ai",
+      "name": "Empêcher Windows de noter ce que je fais",
+      "description": "Coupe Recall, qui garde des images de votre écran.",
+      "admin": true,
+      "reboot": true,
+      "appliedText": "Analyse IA et Recall désactivés.",
+      "undoText": "Analyse IA et Recall réactivés.",
+      "theme": "calm"
+    },
+    {
+      "id": "copilot",
+      "name": "Enlever Copilot",
+      "description": "L'assistant IA de Windows et son bouton.",
+      "admin": true,
+      "reboot": true,
+      "appliedText": "Copilot désactivé.",
+      "undoText": "Copilot réactivé.",
+      "optional": true,
+      "theme": "calm"
+    },
+    {
+      "id": "searchweb",
+      "name": "Enlever Internet du menu Démarrer",
+      "description": "La recherche montre seulement ce qui est sur le PC.",
+      "admin": true,
+      "reboot": true,
+      "appliedText": "Recherche web coupée dans le menu Démarrer.",
+      "undoText": "Recherche web rétablie.",
+      "optional": true,
+      "theme": "calm"
+    },
+    {
+      "id": "widgets",
+      "name": "Enlever les widgets",
+      "description": "Le bouton météo. Dans la page qui s'ouvre, éteignez « Widgets ».",
+      "admin": true,
+      "reboot": true,
+      "appliedText": "Widgets coupés.",
+      "undoText": "Widgets remis.",
+      "optional": true,
+      "manual": true,
+      "theme": "calm"
+    }
+  ],
+  "categoryToAdminTask": {
+    "temp-windows": "clean-windows-temp"
+  },
+  "gpuSoftware": {
+    "amd": {
+      "name": "AMD Software",
+      "url": "https://www.amd.com/en/support/download/drivers.html",
+      "description": "Pilotes et réglages de la carte graphique AMD (Adrenalin Edition)."
+    },
+    "nvidia": {
+      "name": "NVIDIA App",
+      "url": "https://www.nvidia.com/en-us/software/nvidia-app/",
+      "description": "Pilotes et réglages de la carte graphique NVIDIA."
+    },
+    "intel": {
+      "name": "Intel Graphics",
+      "url": "https://www.intel.com/content/www/us/en/download/785597/intel-arc-iris-xe-graphics-windows.html",
+      "description": "Pilotes de la carte graphique Intel."
+    }
+  },
+  "windowsUpdateUrl": "ms-settings:windowsupdate",
+  "securityUrl": "windowsdefender:",
+  "recoveryUrl": "ms-settings:recovery",
+  "appsUrl": "ms-settings:appsfeatures",
+  "optionalUpdatesUrl": "ms-settings:windowsupdate-optionalupdates",
+  "powerUrl": "ms-settings:powersleep",
+  "taskbarUrl": "ms-settings:taskbar"
+}
