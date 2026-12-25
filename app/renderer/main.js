@@ -223,9 +223,12 @@
 
   // --- Style Windows ------------------------------------------------------------------
 
+  // OptiPC suit le style XP : couleurs, boutons et logo.
+  function dress(xp) { document.documentElement.dataset.style = xp ? 'xp' : ''; }
+
   function loadStyle() {
     return window.optipc.getStyle()
-      .then(function (st) { s.style = st; s.styleError = st ? '' : 'Réservé à Windows.'; })
+      .then(function (st) { s.style = st; if (st) dress(st.parts.app); s.styleError = st ? '' : 'Réservé à Windows.'; })
       .catch(function (e) { s.styleError = O.errorText(e); })
       .then(render);
   }
@@ -235,6 +238,7 @@
       start(O.styleJob(parts, s.style.installed), on ? 'Activation du style…' : 'Retour au style d\'avant…', window.optipc.setStyle(parts, on)).then(function (r) {
         if (r.failed) return open({ type: 'result', error: r.failed });
         s.style = r.style;
+        dress(r.style.parts.app);
         if (r.scan) setScan(r.scan);
         var only = r.run.steps.length === 1 ? r.run.steps[0] : null;
         if (only && only.status === 'done') {
@@ -518,7 +522,7 @@
   });
 
   render();
-  window.optipc.getAppInfo().then(function (i) { s.version = i.version; render(); }).catch(function () {});
+  window.optipc.getAppInfo().then(function (i) { s.version = i.version; dress(i.xp); $('view').__html = null; render(); }).catch(function () {});
   window.optipc.getCatalog()
     .then(function (c) { O.catalog = c; return Promise.all(['getCachedScan', 'getCachedUpdates', 'getCachedHardware'].map(function (name) { return window.optipc[name]().catch(function () {}); })); })
     .then(function (r) {

@@ -5,9 +5,9 @@
   // Icône de chaque ligne, la même partout dans l'appli.
   O.ROW_ICONS = {
     'temp-user': 'temp', thumbnails: 'image', 'reports-user': 'bug', 'webview2-cache': 'layers', 'browser-cache': 'globe', 'temp-windows': 'app', 'recycle-bin': 'clean', downloads: 'downloads',
-    background: 'apps', edgebg: 'globe', widgets: 'weather', indexing: 'find', searchweb: 'search', copilot: 'bot', transparency: 'blend', visualfx: 'motion', acperf: 'zap', gamerec: 'video',
+    background: 'apps', edgebg: 'globe', widgets: 'weather', indexing: 'find', searchweb: 'search', copilot: 'bot', transparency: 'blend', visualfx: 'motion', acperf: 'zap', gamerec: 'video', notifications: 'bell-off',
     ai: 'hide', ads: 'ads', menudelay: 'menu', startup: 'power', 'trim-enable': 'zap',
-    retrobar: 'taskbar', wallpaper: 'image', icons: 'folder', arrows: 'arrow', shadows: 'type', colors: 'palette',
+    retrobar: 'taskbar', wallpaper: 'image', icons: 'folder', arrows: 'arrow', shadows: 'type', colors: 'palette', app: 'app',
   };
 
   // Un nettoyage système non mesurable est proposé de nouveau après ce délai.
@@ -85,6 +85,7 @@
     { id: 'arrows', name: 'Raccourcis sans flèche', desc: 'Le bureau disparaît quelques secondes.', admin: true, usual: 12 },
     { id: 'shadows', name: 'Ombres sous les textes', desc: 'Les noms des icônes sont plus lisibles.', usual: 1 },
     { id: 'colors', name: 'Couleurs bleu et blanc', desc: 'Windows en mode clair.', usual: 1 },
+    { id: 'app', name: 'OptiPC façon XP', desc: 'La fenêtre et le logo d\'OptiPC, assortis au reste.', usual: 1 },
   ];
 
   O.styleJob = function (parts, installed) {

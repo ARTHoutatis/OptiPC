@@ -1,4 +1,4 @@
-"""Style Windows XP : barre RetroBar, fond, icônes, raccourcis, ombres et couleurs.
+"""Style Windows XP : barre RetroBar, fond, icônes, raccourcis, ombres, couleurs, et OptiPC elle-même.
 
 Chaque partie s'active et s'annule séparément. L'état d'avant est noté dans style.json
 pour pouvoir le remettre. Les parties « raccourcis » et « lancement de RetroBar »
@@ -18,9 +18,10 @@ try:
 except ImportError:  # tests hors Windows
     winreg = None
 
+from . import shortcuts
 from .ps import _run
 
-PARTS = ['retrobar', 'wallpaper', 'icons', 'arrows', 'shadows', 'colors']
+PARTS = ['retrobar', 'wallpaper', 'icons', 'arrows', 'shadows', 'colors', 'app']
 AUTOSTART = 3  # version du lancement au démarrage
 RETROBAR_THEME = 'Windows XP Blue'
 RETROBAR_URL = 'https://github.com/dremin/RetroBar/releases/latest'
@@ -395,6 +396,62 @@ def _colors_off(data):
     _broadcast('ImmersiveColorSet')
 
 
+# --- OptiPC elle-même : fenêtre, logo et raccourcis ---------------------------------------
+
+def app_on():
+    return _load().get('app') is True
+
+
+def app_icon():
+    """Logo de la fenêtre : celui du style, ou l'habituel."""
+    return os.path.join(_app_dir, 'resources', 'style', 'optipc-xp.ico') if app_on() else os.path.join(_app_dir, 'resources', 'icon.ico')
+
+
+def refresh_shortcuts():
+    """Raccourcis d'OptiPC déjà présents : même logo que la fenêtre. Refait à l'ouverture, car l'installateur les recrée."""
+    data = _load()
+    if winreg is None or data.get('app') is not True:
+        return
+    icon = _asset('optipc-xp.ico')
+    kept = data.setdefault('shortcuts', {})
+    for path in shortcuts.paths():
+        try:
+            old = shortcuts.set_icon(path, icon, target=os.path.join(os.path.dirname(_app_dir), 'OptiPC.exe'))
+        except OSError:
+            continue  # raccourci protégé : il garde son image
+        if old and not _same_path(old[0], icon):
+            kept[path] = old
+    _save(data)
+
+
+def _app_on(data):
+    data['app'] = True
+    _save(data)
+    refresh_shortcuts()
+
+
+def _app_off(data):
+    data['app'] = False
+    for path, old in data.pop('shortcuts', {}).items():
+        try:
+            if os.path.isfile(path):
+                shortcuts.set_icon(path, *old)
+        except OSError:
+            pass
+    _save(data)
+
+
+def follow():
+    """Première ouverture avec un style XP déjà activé : OptiPC le prend aussi."""
+    data = _load()
+    if winreg is None or not data or 'app' in data:
+        return
+    parts = info()['parts']
+    data = _load()
+    data['app'] = parts['retrobar'] and parts['colors']
+    _save(data)
+
+
 # --- État -----------------------------------------------------------------------------
 
 def _is_blue(abgr):
@@ -470,6 +527,7 @@ def info():
             'arrows': bool(arrows) and 'arrows' not in redo,
             'shadows': _value(ADVANCED, 'ListviewShadow') == 1,
             'colors': light and _is_blue(accent) and accent != _color_values(WINDOWS_BLUE, 0)[3][2],
+            'app': data.get('app') is True,
         },
     }
 
@@ -486,8 +544,8 @@ def set_image(path):
     _wallpaper_on(data)
 
 
-ON = {'retrobar': _retrobar_on, 'wallpaper': _wallpaper_on, 'icons': _icons_on, 'shadows': _shadows_on, 'colors': _colors_on}
-OFF = {'retrobar': _retrobar_off, 'wallpaper': _wallpaper_off, 'icons': _icons_off, 'shadows': _shadows_off, 'colors': _colors_off}
+ON = {'retrobar': _retrobar_on, 'wallpaper': _wallpaper_on, 'icons': _icons_on, 'shadows': _shadows_on, 'colors': _colors_on, 'app': _app_on}
+OFF = {'retrobar': _retrobar_off, 'wallpaper': _wallpaper_off, 'icons': _icons_off, 'shadows': _shadows_off, 'colors': _colors_off, 'app': _app_off}
 
 
 def set_part(part, on):

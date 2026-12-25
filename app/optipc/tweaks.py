@@ -1,5 +1,6 @@
 """Réglages utilisateur (HKCU) appliqués sans droits administrateur, directement dans le registre."""
 import ctypes
+import time
 
 try:
     import winreg
@@ -30,12 +31,18 @@ def _op(key, name, type_=None, value=None, delete=False):
 
 
 GAME_KEY = r'HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR'
+PUSH_KEY = r'HKCU\Software\Microsoft\Windows\CurrentVersion\PushNotifications'
 APPROVED_KEY = r'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved'
 
 USER_OPS = {
     'gamerec': {
         'on': [_op(GAME_KEY, 'HistoricalCaptureEnabled', 'REG_DWORD', '0')],
         'off': [_op(GAME_KEY, 'HistoricalCaptureEnabled', 'REG_DWORD', '1')],
+    },
+    # Même valeur que l'interrupteur « Notifications » des Paramètres de Windows.
+    'notifications': {
+        'on': [_op(PUSH_KEY, 'ToastEnabled', 'REG_DWORD', '0')],
+        'off': [_op(PUSH_KEY, 'ToastEnabled', 'REG_DWORD', '1')],
     },
     'background': {
         'on': [_op(BG_KEY, 'GlobalUserDisabled', 'REG_DWORD', '1')],
@@ -143,6 +150,37 @@ def _apply_visual_fx(on):
     return {'ok': True}
 
 
+def _restart_notifications():
+    """Windows relit ce réglage quand son service de notifications redémarre. Faux s'il refuse."""
+    names = []
+    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'SYSTEM\CurrentControlSet\Services') as services:
+        for i in range(winreg.QueryInfoKey(services)[0]):
+            name = winreg.EnumKey(services, i)
+            if name.lower().startswith('wpnuserservice_'):
+                names.append(name)
+    api = ctypes.WinDLL('advapi32')
+    for fn in (api.OpenSCManagerW, api.OpenServiceW):
+        fn.restype = ctypes.c_void_p
+    manager = api.OpenSCManagerW(None, None, 1)
+    done = False
+    for name in names if manager else []:
+        service = api.OpenServiceW(ctypes.c_void_p(manager), ctypes.c_wchar_p(name), 0x4 | 0x10 | 0x20)  # état, démarrer, arrêter
+        if not service:
+            continue
+        status = (ctypes.c_ulong * 7)()
+        if api.ControlService(ctypes.c_void_p(service), 1, status):
+            for _ in range(50):
+                api.QueryServiceStatus(ctypes.c_void_p(service), status)
+                if status[1] == 1:
+                    break
+                time.sleep(0.1)
+            done = bool(api.StartServiceW(ctypes.c_void_p(service), 0, None)) or done
+        api.CloseServiceHandle(ctypes.c_void_p(service))
+    if manager:
+        api.CloseServiceHandle(ctypes.c_void_p(manager))
+    return done
+
+
 def run_user_tweak_part(tweak_id, on):
     if tweak_id == 'visualfx':
         return _apply_visual_fx(on)
@@ -153,6 +191,11 @@ def run_user_tweak_part(tweak_id, on):
         result = _apply_op(op)
         if not result['ok']:
             return result
+    if tweak_id == 'notifications':
+        try:
+            return {'ok': True, 'reboot': not _restart_notifications()}
+        except (OSError, AttributeError):
+            return {'ok': True, 'reboot': True}
     return {'ok': True}
 
 

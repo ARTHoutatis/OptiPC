@@ -29,7 +29,7 @@ from .state import (
 )
 from .tweaks import run_user_tweak_part, set_storage_sense_value, set_user_startup_app
 
-APP_VERSION = '2.0.5'
+APP_VERSION = '2.1.0'
 
 APP_DIR = ''
 USER_DATA_DIR = ''
@@ -440,7 +440,7 @@ def execute_plan(plan, emit):
         r = run_user_tweak_part(ta['id'], ta['on'])
         if r.get('ok'):
             base = definition['appliedText'] if ta['on'] else definition['undoText']
-            reboot = bool(definition.get('reboot'))
+            reboot = bool(definition.get('reboot')) or r.get('reboot') is True
             message = base + ' Redémarrage nécessaire.' if reboot else base
             step = {'id': ta['id'], 'kind': 'tweak', 'label': definition['name'], 'status': 'done', 'freedBytes': 0, 'message': message, 'on': ta['on']}
             if reboot:
@@ -705,6 +705,7 @@ STYLE_LABELS = {
     'arrows': 'Raccourcis sans flèche',
     'shadows': 'Ombres sous les textes',
     'colors': 'Couleurs bleu et blanc',
+    'app': 'OptiPC façon XP',
 }
 
 
@@ -727,6 +728,8 @@ def set_style(parts, on):
             step.update(status='error', message=str(exc))
         if part != 'retrobar' or step['status'] == 'error':
             emit_progress(dict(step))
+    if 'app' in parts:
+        _window_icon()
     request = style.admin_request(parts, on)
     if request:
         helper = os.path.join(resources_dir(), 'admin-helper.ps1')
@@ -936,7 +939,7 @@ class Api:
         return open_url(raw_url)
 
     def getAppInfo(self):
-        return {'version': APP_VERSION}
+        return {'version': APP_VERSION, 'xp': style.app_on()}
 
     def setWindowTheme(self, raw_theme=None):
         return None
@@ -981,6 +984,12 @@ class Api:
         from . import win
 
         return win.resize_start(edge)
+
+
+def _window_icon():
+    from . import win
+
+    win.apply_icon()
 
 
 def _window_state(action):

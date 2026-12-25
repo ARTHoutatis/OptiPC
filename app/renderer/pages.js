@@ -243,7 +243,7 @@
     var group = function (theme) {
       return list(O.tweaks(s.scan).filter(function (t) { return t.def.theme === theme && (t.id === 'acperf' ? power : t.state !== 'na'); }).map(rowOf).join(''));
     };
-    return header('Options', 'Bleu : c\'est activé. Tout peut être remis comme avant.') +
+    return header('Options', (O.xp() ? 'Coché' : 'Bleu') + ' : c\'est activé. Tout peut être remis comme avant.') +
       '<h2 class="first">Pour un PC plus rapide</h2>' + group('speed') + '<h2>Pour un Windows plus calme</h2>' + group('calm');
   }
 

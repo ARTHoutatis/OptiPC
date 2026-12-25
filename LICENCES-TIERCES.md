@@ -18,4 +18,4 @@ Livrés avec l'installateur, sans modification. Leurs licences sont dans `python
 
 L'installateur est fabriqué avec [NSIS](https://nsis.sourceforge.io) (zlib/libpng) et [Zig](https://ziglang.org) (MIT).
 
-[RetroBar](https://github.com/dremin/RetroBar), utilisé par la barre des tâches façon XP, n'est pas fourni : OptiPC ouvre seulement sa page de téléchargement.
+[RetroBar](https://github.com/dremin/RetroBar), utilisé par la barre des tâches façon XP, n'est pas fourni : OptiPC le télécharge par winget, le catalogue de Microsoft, seulement si vous activez cette barre (licence Apache 2.0).

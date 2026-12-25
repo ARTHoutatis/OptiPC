@@ -7,7 +7,7 @@ import time
 
 import webview
 
-from . import backend
+from . import backend, style
 
 _window = None
 _form = None
@@ -82,11 +82,9 @@ def _get_form():
     return _form
 
 
-def _apply_icon(app_dir):
+def apply_icon():
+    """Logo de la fenêtre et de la barre des tâches, selon le style choisi."""
     try:
-        icon_path = os.path.join(app_dir, 'resources', 'icon.ico')
-        if not os.path.exists(icon_path):
-            return
         from System import Action
         from System.Drawing import Icon
 
@@ -95,7 +93,7 @@ def _apply_icon(app_dir):
             return
 
         def set_icon():
-            form.Icon = Icon(icon_path)
+            form.Icon = Icon(style.app_icon())
 
         form.Invoke(Action(set_icon))
     except Exception:
@@ -169,7 +167,9 @@ def resize_start(edge):
 
 
 def _page_color():
-    """Couleur de la fenêtre avant l'affichage de la page : la même que l'interface, claire ou sombre."""
+    """Couleur de la fenêtre avant l'affichage de la page : la même que l'interface."""
+    if style.app_on():
+        return '#ECE9D8'
     try:
         import winreg
 
@@ -180,13 +180,18 @@ def _page_color():
     return '#F3F5F9' if light else '#0F141C'
 
 
-def _never_cache_pages():
-    """Après une mise à jour, la fenêtre doit lire les nouveaux fichiers, jamais une copie gardée."""
+def _serve_pages():
+    """Après une mise à jour, la fenêtre doit lire les nouveaux fichiers, jamais une copie gardée.
+    La page arrive déjà dans le bon style : rien ne clignote à l'ouverture."""
     from webview import http
 
     original = http.bottle.static_file
 
     def static_file(filename, root, **kwargs):
+        if filename.endswith('index.html') and style.app_on():
+            with open(os.path.join(root, filename), 'r', encoding='utf-8') as f:
+                page = f.read().replace('<html lang="fr">', '<html lang="fr" data-style="xp">')
+            return http.bottle.HTTPResponse(page, headers={'Content-Type': 'text/html; charset=UTF-8', 'Cache-Control': 'no-store'})
         kwargs['headers'] = dict(kwargs.get('headers') or {}, **{'Cache-Control': 'no-store'})
         return original(filename, root, **kwargs)
 
@@ -200,6 +205,10 @@ def start(app_dir, user_data_dir, renderer_dir, api, func=None):
         return
 
     backend.configure(app_dir, user_data_dir)
+    try:
+        style.follow()
+    except Exception:  # une question d'allure ne doit jamais empêcher l'ouverture
+        pass
     left, top, width, height = _work_area()
     win_width = min(1320, width)
     win_height = min(890, height)
@@ -230,11 +239,12 @@ def start(app_dir, user_data_dir, renderer_dir, api, func=None):
             if _window is not None and _window.native is not None:
                 break
             time.sleep(0.05)
-        _apply_icon(app_dir)
+        apply_icon()
+        style.refresh_shortcuts()
         if func is not None:
             func()
 
-    _never_cache_pages()
+    _serve_pages()
     # « webview » contenait d'anciennes copies de l'interface (jusqu'à la 1.6.0).
     storage = os.path.join(user_data_dir, 'webview2')
     shutil.rmtree(os.path.join(user_data_dir, 'webview'), ignore_errors=True)

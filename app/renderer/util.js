@@ -8,6 +8,9 @@
     });
   };
 
+  // OptiPC habillée façon Windows XP ?
+  O.xp = function () { return document.documentElement.dataset.style === 'xp'; };
+
   O.icon = function (name, size, cls) {
     return (
       '<svg class="ic ' + (cls || '') + '" width="' + (size || 18) + '" height="' + (size || 18) +

@@ -243,6 +243,17 @@
       "theme": "calm"
     },
     {
+      "id": "notifications",
+      "name": "Couper les notifications",
+      "description": "Plus aucune bulle en bas à droite, même pour les messages, l'antivirus ou la batterie faible.",
+      "admin": false,
+      "reboot": false,
+      "appliedText": "Notifications coupées.",
+      "undoText": "Notifications remises.",
+      "optional": true,
+      "theme": "calm"
+    },
+    {
       "id": "copilot",
       "name": "Enlever Copilot",
       "description": "L'assistant IA de Windows et son bouton.",

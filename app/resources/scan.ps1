@@ -405,6 +405,11 @@ try {
   else { $tw['gamerec'] = 'off' }
 } catch { $tw['gamerec'] = 'na' }
 
+# Notifications de Windows : absent = affichees.
+try {
+  if (Reg-IsInt (Get-RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' 'ToastEnabled') 0) { $tw['notifications'] = 'on' } else { $tw['notifications'] = 'off' }
+} catch { $tw['notifications'] = 'off' }
+
 Mark 'options'
 # --- Pratiques deconseillees (lecture seule) ------------------------------------
 # Chaque valeur passe a $true seulement si le probleme est certain.
