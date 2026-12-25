@@ -3,7 +3,7 @@ Unicode true
 !include nsDialogs.nsh
 !include LogicLib.nsh
 !include FileFunc.nsh
-!define VERSION 2.0.4
+!define VERSION 2.0.5
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\OptiPC"
 Name "OptiPC"
 Caption "Installation d'OptiPC"
@@ -12,7 +12,7 @@ InstallDir "$LOCALAPPDATA\Programs\OptiPC"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 BrandingText "OptiPC ${VERSION}"
-VIProductVersion 2.0.4.0
+VIProductVersion 2.0.5.0
 VIAddVersionKey /LANG=1036 ProductName "OptiPC"
 VIAddVersionKey /LANG=1036 FileDescription "Installation d'OptiPC"
 VIAddVersionKey /LANG=1036 FileVersion "${VERSION}"

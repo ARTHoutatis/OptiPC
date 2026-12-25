@@ -29,7 +29,7 @@ from .state import (
 )
 from .tweaks import run_user_tweak_part, set_storage_sense_value, set_user_startup_app
 
-APP_VERSION = '2.0.4'
+APP_VERSION = '2.0.5'
 
 APP_DIR = ''
 USER_DATA_DIR = ''

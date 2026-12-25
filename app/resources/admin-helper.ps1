@@ -3,6 +3,9 @@
 # ASCII-only file (Windows PowerShell 5.1 reads BOM-less files as ANSI).
 param([Parameter(Mandatory = $true)][string]$PlanPath)
 
+# Administrator rights: only the modules that come with Windows, never those of the user or of PowerShell 7.
+$env:PSModulePath = Join-Path $PSHOME 'Modules'
+
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
