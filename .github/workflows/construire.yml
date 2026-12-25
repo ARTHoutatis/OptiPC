@@ -34,7 +34,7 @@ jobs:
           $signatures | Format-Table Status, Path
           if (-not $signatures -or ($signatures | Where-Object Status -ne 'Valid')) { throw 'Signature de Python invalide.' }
 
-      - name: Installer, ouvrir le moteur, désinstaller
+      - name: Installer, essayer, désinstaller
         shell: pwsh
         run: |
           Start-Process ./OptiPC-Installation.exe -ArgumentList '/S' -Wait
@@ -42,6 +42,8 @@ jobs:
           $env:OPTIPC_APP = "$dossier\app"
           & "$dossier\python\python.exe" -I -c "import os, sys; sys.path.insert(0, os.environ['OPTIPC_APP']); import webview, clr_loader; from optipc import backend, win; print('OptiPC', backend.APP_VERSION)"
           if ($LASTEXITCODE) { throw "Le moteur ne s'ouvre pas." }
+          & "$dossier\python\python.exe" -I construction/essai_admin.py
+          if ($LASTEXITCODE) { throw 'Une action administrateur a échoué.' }
           Start-Process "$dossier\Uninstall.exe" -ArgumentList '/S' -Wait
 
       - uses: actions/upload-artifact@v6
