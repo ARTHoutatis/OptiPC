@@ -69,5 +69,12 @@ jobs:
           VERSION: ${{ github.ref_name }}
         run: |
           grep -qx "APP_VERSION = '${VERSION#v}'" app/optipc/backend.py || { echo "L'étiquette $VERSION ne correspond pas à APP_VERSION."; exit 1; }
-          printf 'SHA-256 : `%s`\n' "$(sha256sum OptiPC-Installation.exe | cut -d' ' -f1)" > notes.md
-          gh release create "$VERSION" OptiPC-Installation.exe --title "OptiPC ${VERSION#v}" --notes-file notes.md --generate-notes --verify-tag
+          printf '\nSHA-256 : `%s`\n' "$(sha256sum OptiPC-Installation.exe | cut -d' ' -f1)" > empreinte.md
+          # Version déjà créée sur le site de GitHub : on y ajoute l'installateur. Sinon, on la crée.
+          if gh release view "$VERSION" --json body --jq .body > notes.md 2>/dev/null; then
+            cat empreinte.md >> notes.md
+            gh release upload "$VERSION" OptiPC-Installation.exe --clobber
+            gh release edit "$VERSION" --notes-file notes.md
+          else
+            gh release create "$VERSION" OptiPC-Installation.exe --title "OptiPC ${VERSION#v}" --notes-file empreinte.md --generate-notes --verify-tag
+          fi
