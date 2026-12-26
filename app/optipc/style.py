@@ -246,6 +246,7 @@ def _start_retrobar(exe):
 
 
 def _retrobar_on(data):
+    alone = not _retrobar_running()  # l'état de la barre de Windows est alors bien celui de la personne
     exe = _retrobar_exe() or _install_retrobar()
     if not exe:
         raise RuntimeError("RetroBar n'a pas pu être téléchargé. Installez-le depuis sa page, puis réessayez.")
@@ -265,6 +266,7 @@ def _retrobar_on(data):
         # RetroBar arrêtée le temps du réglage : en se fermant, elle remet la barre comme elle l'a trouvée.
         _stop_retrobar()
         data['taskbar'] = _windows_taskbar()
+        data['taskbarSure'] = alone
         _save(data)
         _windows_taskbar(1)
         time.sleep(0.5)
@@ -282,10 +284,10 @@ def _retrobar_off(data):
     if old and settings:
         settings['Theme'] = old
         _write_retrobar_settings(settings)
-    data.pop('taskbar', None)
+    was, sure = data.pop('taskbar', None), data.pop('taskbarSure', False)
     _save(data)
-    # Toujours visible : l'état lu pendant que RetroBar tournait pouvait être le sien.
-    _windows_taskbar(2)
+    # Si RetroBar tournait déjà, l'état lu pouvait être le sien : barre toujours visible.
+    _windows_taskbar(was if sure and was else 2)
 
 
 # --- Fond, icônes, ombres, couleurs ---------------------------------------------------
@@ -323,17 +325,73 @@ def _icon_targets(data):
     return {n: own[n] if own.get(n) and os.path.exists(os.path.expandvars(own[n])) else _asset(n + '.ico') for n in ICONS}
 
 
+def _is_our_wallpaper(data, path):
+    """Vrai pour un fond posé par le style, même une image choisie plus tôt."""
+    folder = os.path.normcase(os.path.join(_data_dir, 'style')) + os.sep
+    path = path or ''
+    if os.path.basename(path).lower().startswith('fond-avant'):
+        return False
+    return os.path.normcase(os.path.expandvars(path)).startswith(folder) or _same_path(path, data.get('wallpaperLive'))
+
+
+def _still_on(data, part):
+    """La partie est-elle déjà en place ? Sinon la personne a changé son style : c'est lui qu'il faudra remettre."""
+    if part == 'wallpaper':
+        return _is_our_wallpaper(data, _value(DESKTOP, 'Wallpaper'))
+    if part == 'icons':
+        targets = _icon_targets(data)
+        return any(_same_path(_value(ICONS[n][0], ICONS[n][1][0]), targets[n]) for n in ICONS)
+    if part == 'colors':
+        return _xp_colors()
+    return part == 'shadows' and _value(ADVANCED, 'ListviewShadow') == 1
+
+
+def _keep_wallpaper(data):
+    """Copie du fond d'avant : Windows efface ou remplace souvent l'original."""
+    live = os.path.expandvars(_value(DESKTOP, 'Wallpaper') or '')
+    data.pop('wallpaperBefore', None)
+    if os.path.isfile(live):
+        copy = os.path.join(_data_dir, 'style', 'fond-avant' + (os.path.splitext(live)[1] or '.jpg'))
+        os.makedirs(os.path.dirname(copy), exist_ok=True)
+        if not _same_path(live, copy):
+            shutil.copyfile(live, copy)
+        data['wallpaperBefore'] = copy
+
+
+def _older_wallpaper(data):
+    """PC déjà en style XP avant OptiPC : dernier autre fond dont Windows se souvient."""
+    default = os.path.expandvars(DEFAULT_WALLPAPER)
+    for i in range(5):
+        path = os.path.expandvars(_value(EXPLORER + r'\Wallpapers', 'BackgroundHistoryPath{}'.format(i)) or '')
+        if os.path.isfile(path) and not _is_our_wallpaper(data, path) and not _same_path(path, default):
+            return path
+    return None
+
+
 def _wallpaper_on(data):
     path = _wallpaper_target(data)
+    if 'wallpaper' not in data.get('before', {}) and not _is_our_wallpaper(data, _value(DESKTOP, 'Wallpaper')):
+        _keep_wallpaper(data)
     _apply(data, 'wallpaper', [(DESKTOP, 'WallpaperStyle', '10', winreg.REG_SZ), (DESKTOP, 'TileWallpaper', '0', winreg.REG_SZ), (DESKTOP, 'Wallpaper', path, winreg.REG_SZ)])
     _set_wallpaper(path)
 
 
 def _wallpaper_off(data):
     default = os.path.expandvars(DEFAULT_WALLPAPER)
+    known = 'wallpaper' in data.get('before', {})
     _restore(data, 'wallpaper', [(DESKTOP, 'Wallpaper', default, winreg.REG_SZ), (DESKTOP, 'WallpaperStyle', '10', winreg.REG_SZ)])
-    path = _value(DESKTOP, 'Wallpaper') or ''
-    _set_wallpaper(path if os.path.exists(os.path.expandvars(path)) else default)
+    path = os.path.expandvars(_value(DESKTOP, 'Wallpaper') or '')
+    copy = data.pop('wallpaperBefore', None)
+    _save(data)
+    if known and not path:
+        _set_wallpaper('')  # couleur unie
+        return
+    if data.get('wallpaperLive') and (not known or _same_path(path, default)):
+        path = _older_wallpaper(data) or path
+    replaced = os.path.basename(path).lower().startswith('transcoded')  # fichier de travail de Windows, déjà écrasé
+    if (replaced or not os.path.isfile(path)) and copy and os.path.isfile(copy):
+        path = copy
+    _set_wallpaper(path if os.path.isfile(path) else default)
 
 
 def _icons_on(data):
@@ -454,6 +512,12 @@ def follow():
 
 # --- État -----------------------------------------------------------------------------
 
+def _xp_colors():
+    accent = _value(DWM, 'AccentColor')
+    light = _value(PERSONALIZE, 'AppsUseLightTheme') == 1 and _value(PERSONALIZE, 'SystemUsesLightTheme') == 1
+    return light and _is_blue(accent) and accent != _color_values(WINDOWS_BLUE, 0)[3][2]
+
+
 def _is_blue(abgr):
     if not isinstance(abgr, int):
         return False
@@ -510,8 +574,6 @@ def info():
     theme = (_retrobar_settings() or {}).get('Theme') or ''
     wallpaper = _value(DESKTOP, 'Wallpaper')
     icons = _icon_targets(data)
-    accent = _value(DWM, 'AccentColor')
-    light = _value(PERSONALIZE, 'AppsUseLightTheme') == 1 and _value(PERSONALIZE, 'SystemUsesLightTheme') == 1
     running = bool(exe) and theme.startswith('Windows XP') and _retrobar_running()
     arrows = _value(SHELL_ICONS, '29', winreg.HKEY_LOCAL_MACHINE) or ''
     # À refaire : lancement par l'ancienne méthode, ou icône vide de la 1.6.0 que Windows affichait en noir.
@@ -526,7 +588,7 @@ def info():
             'icons': _same_path(_value(*[ICONS['pc'][0], '']), icons['pc']) and _same_path(_value(ICONS['bin-empty'][0], 'empty'), icons['bin-empty']),
             'arrows': bool(arrows) and 'arrows' not in redo,
             'shadows': _value(ADVANCED, 'ListviewShadow') == 1,
-            'colors': light and _is_blue(accent) and accent != _color_values(WINDOWS_BLUE, 0)[3][2],
+            'colors': _xp_colors(),
             'app': data.get('app') is True,
         },
     }
@@ -535,6 +597,8 @@ def info():
 def set_image(path):
     """Image choisie par la personne : copiée, puis appliquée."""
     data = _load() or _adopt()
+    if 'wallpaper' in data.get('before', {}) and not _still_on(data, 'wallpaper'):
+        del data['before']['wallpaper']
     copy = os.path.join(_data_dir, 'style', 'mon-fond-{}{}'.format(int(time.time()), os.path.splitext(path)[1].lower()))
     os.makedirs(os.path.dirname(copy), exist_ok=True)
     shutil.copyfile(path, copy)
@@ -550,6 +614,8 @@ OFF = {'retrobar': _retrobar_off, 'wallpaper': _wallpaper_off, 'icons': _icons_o
 
 def set_part(part, on):
     data = _load() or _adopt()
+    if on and part in data.get('before', {}) and not _still_on(data, part):
+        del data['before'][part]
     return (ON if on else OFF)[part](data)
 
 
